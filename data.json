@@ -1273,7 +1273,7 @@
         },
         {
           "kind": "watch",
-          "url": ""
+          "url": "https://www.youtube.com/playlist?list=PLZmiPrHYOIsTv39es8eiUro0NemCzT7GO"
         }
       ]
     },
@@ -1291,7 +1291,7 @@
       "links": [
         {
           "kind": "watch",
-          "url": ""
+          "url": "https://www.youtube.com/playlist?list=PLZmiPrHYOIsQ0PeldYWP7ERWHnSvhQVLn"
         }
       ]
     },
@@ -1315,7 +1315,7 @@
         },
         {
           "kind": "watch",
-          "url": ""
+          "url": "https://www.youtube.com/playlist?list=PLZmiPrHYOIsQuuotMlJIPcmuEnYQ78a_p"
         }
       ]
     },
@@ -1337,7 +1337,7 @@
         },
         {
           "kind": "watch",
-          "url": ""
+          "url": "https://www.youtube.com/playlist?list=PLZmiPrHYOIsRSGGYob9VQegTJV5R37YX2"
         }
       ]
     },
@@ -1355,7 +1355,7 @@
       "links": [
         {
           "kind": "watch",
-          "url": ""
+          "url": "https://www.youtube.com/playlist?list=PLZmiPrHYOIsRkZaCb5SVAxuUcngQ2v3t3"
         }
       ]
     },
@@ -1375,7 +1375,7 @@
       "links": [
         {
           "kind": "watch",
-          "url": ""
+          "url": "https://www.youtube.com/playlist?list=PLZmiPrHYOIsRYE84KPjNVCDvoWiPbcpG5"
         }
       ]
     },
@@ -1393,7 +1393,7 @@
       "links": [
         {
           "kind": "watch",
-          "url": ""
+          "url": "https://www.youtube.com/playlist?list=PLbTaPRF6tsYY"
         }
       ]
     },
@@ -1418,7 +1418,7 @@
         },
         {
           "kind": "watch",
-          "url": ""
+          "url": "https://www.youtube.com/playlist?list=PLZmiPrHYOIsTOFqP2PWgJIYbISVjbBLPz"
         }
       ]
     },
@@ -1436,7 +1436,7 @@
       "links": [
         {
           "kind": "watch",
-          "url": ""
+          "url": "https://www.youtube.com/playlist?list=PLZmiPrHYOIsR2NrqHDrgiyml043rtRLwS"
         }
       ]
     },
@@ -1459,6 +1459,10 @@
         {
           "kind": "download",
           "url": ""
+        },
+        {
+          "kind": "listen",
+          "url": "https://www.youtube.com/watch?v=FGmbmOqpTYM"
         }
       ]
     },
@@ -1481,6 +1485,10 @@
         {
           "kind": "download",
           "url": ""
+        },
+        {
+          "kind": "listen",
+          "url": "https://www.youtube.com/watch?v=2SGYalacWqQ"
         }
       ]
     },
@@ -1503,6 +1511,10 @@
         {
           "kind": "download",
           "url": ""
+        },
+        {
+          "kind": "listen",
+          "url": "https://www.youtube.com/watch?v=uZU8tDo35Vo"
         }
       ]
     },
@@ -1525,6 +1537,10 @@
         {
           "kind": "download",
           "url": ""
+        },
+        {
+          "kind": "listen",
+          "url": "https://www.youtube.com/watch?v=lAZt9tC5t4E"
         }
       ]
     },
