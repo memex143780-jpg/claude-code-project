@@ -1,0 +1,19 @@
+/* المظاهر الثلاثة: غيّر الألوان من هنا فقط */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --bg: #FAF5EA; --surface: #FFFDF7; --text: #2E2A22; --muted: #6B6252;
+  --primary: #1F5F4F; --on-primary: #FFFFFF; --accent: #8F5F14;
+  --line: #E4DAC4; --field: #93886F; --soft: #EEF1E6; --mark: #F6E3B0; --danger: #9B2F22; --pattern: .055;
+}
+[data-theme="sakani"] {
+  color-scheme: light;
+  --bg: #E4E6E7; --surface: #F1F2F3; --text: #2A2F33; --muted: #545C62;
+  --primary: #3A5A68; --on-primary: #FFFFFF; --accent: #75571F;
+  --line: #CDD2D5; --field: #7B858B; --soft: #DDE4E7; --mark: #E3D7B4; --danger: #8F2F26; --pattern: .06;
+}
+[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #12171A; --surface: #1B2226; --text: #E9E4D8; --muted: #A9AFAD;
+  --primary: #7CC4AC; --on-primary: #10201B; --accent: #D9B36A;
+  --line: #2E373C; --field: #69757A; --soft: #223030; --mark: #4F4420; --danger: #F0A093; --pattern: .05;
+}
