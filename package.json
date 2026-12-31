@@ -1,0 +1,25 @@
+{
+  "name": "lifeos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "e2e": "python3 tests/e2e.py",
+    "serve": "npx http-server www -p 8080 -c-1",
+    "sync": "cap sync",
+    "android": "cap sync android && cap open android",
+    "ios": "cap sync ios && cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/geolocation": "^9.0.1",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.3"
+  }
+}

@@ -1,0 +1,10 @@
+(()=>{const {S,C}=LifeOS,t=C.ds(new Date()),d=n=>C.addDays(t,n);S.tx(()=>{
+const a=(title,cat,date,start,dur,x={})=>S.put('acts',{title,cat,date,start,dur,prio:2,status:'todo',rem:[10],subs:[],...x});
+a('مراجعة سورة البقرة','quran',d(-10),'07:15',40,{rep:{type:'daily',every:1},ex:Object.fromEntries([-10,-9,-8,-6,-5,-4,-2,-1].map(n=>[d(n),{status:'done',actual:42}]))});
+a('محاضرة الشبكات','study',t,'09:00',90,{fixed:true,loc:'القاعة 4',prio:3});a('كتابة التقرير','work',t,'10:45',75,{subs:[{t:'مقدمة',done:true},{t:'نتائج'}]});a('تمرين مقاومة','sport',t,'18:30',50);a('زيارة الوالدين','family',t,'20:00',60);a('شراء مستلزمات البيت','chores',t,null,30);
+a('تصميم الشعار','project',d(-1),'16:00',90);a('قراءة فصلين','read',d(-2),'20:30',45);a('اجتماع الفريق','work',d(1),'10:00',60,{fixed:true});a('مذاكرة رياضيات','study',d(2),'16:10',60);a('مذاكرة فيزياء','study',d(2),'16:40',60);a('تجربة','work',d(-3),'10:00',60,{status:'done',actual:80});a('كتاب','read',null,null,40);
+S.put('meds',{name:'فيتامين د',kind:'vit',dose:'كبسولة',times:['08:00'],start:d(-5)});S.put('meds',{id:'mm',name:'دواء الضغط',kind:'med',dose:'قرص واحد',times:['06:30','21:00'],start:d(-5),end:d(3),instr:'بعد الأكل'});
+S.put('habits',{id:'h1',name:'ورد القرآن',per:'day',icon:'quran',color:'#157347',unit:'صفحة',step:1,times:['05:30'],tg:[{from:d(-20),n:4}]});for(let i=1;i<20;i++)if(i%6)S.log(d(-i),'h:h1',4);S.log(t,'h:h1',2);S.log(t,'h:water',750);S.log(d(-1),'h:water',2000);S.log(d(-1),'m:mm:06:30','taken');S.log(t,'m:mm:06:30','taken');
+const g=S.put('goals',{title:'إطلاق متجر إلكتروني',hor:'project',prio:3,start:d(-5),end:d(40),ms:[{t:'تحديد المنتجات',done:true},{t:'تصميم الواجهة'}]});a('بحث الموردين','project',d(3),'17:30',60,{goalId:g.id});
+S.put('notes',{title:'أفكار المتجر',body:'منتجات محلية\nتغليف بسيط',tag:'مشاريع',pin:true,ref:g.id});S.put('plans',{id:t.slice(0,7),goals:[{id:'pg',title:'إنهاء مقرر الشبكات',cat:'study',per:3,dur:60,at:'17:00',days:[],weeks:['الباب الأول','الباب الثاني']}],notes:''});
+});})()
