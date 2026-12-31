@@ -23,6 +23,8 @@ async function update(req, key) {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || !url.href.startsWith(self.registration.scope)) return;
+  // تطبيق LifeOS في مجلد مستقل وله ذاكرته الخاصة
+  if (url.href.startsWith(self.registration.scope + 'lifeos/')) return;
   const key = e.request.mode === 'navigate' ? self.registration.scope : url.origin + url.pathname;
   const fresh = update(e.request.mode === 'navigate' ? key : e.request.url, key);
   e.waitUntil(fresh.catch(() => {}));
