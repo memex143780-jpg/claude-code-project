@@ -25,7 +25,7 @@ export async function ask(msgs, onText, signal) {
   const k = await kind(), last = msgs.at(-1).content; if (k === 'local') return local(last);
   const input = [{ role: 'user', content: RULES + '\n\nDATA\n' + context() + '\n\nConversation follows.' }, { role: 'assistant', content: '{"reply":"","changes":[]}' }, ...msgs.slice(-8)]; let txt;
   if (k === 'claude') txt = (await smp(input, { signal, cache: false, modelTier: 'default', onText: () => onText?.() })).text;
-  else { const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-api-key': LS.get('lifeos-aikey'), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: 'claude-sonnet-5-6', max_tokens: 8000, messages: input }) }), j = await r.json(); if (!r.ok) throw new Error(j.error?.message || r.status); txt = j.content.filter(b => b.type === 'text').map(b => b.text).join(''); }
+  else { const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-api-key': LS.get('lifeos-aikey'), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 8000, messages: input }) }), j = await r.json(); if (!r.ok) throw new Error(j.error?.message || r.status); txt = j.content.filter(b => b.type === 'text').map(b => b.text).join(''); }
   return parse(txt);
 }
 export function parse(txt) {
