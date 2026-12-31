@@ -17,6 +17,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(); errs=[]
     def page(w=1280,h=900,init=None,now=None,**k):
         c=b.new_context(viewport={'width':w,'height':h},timezone_id='Europe/Istanbul',accept_downloads=True,service_workers='block',**k)
+        c.route('**/config.js',lambda r:r.fulfill(content_type='text/javascript',body="export const SUPABASE_URL='';export const SUPABASE_ANON_KEY='';"))
         if init: c.add_init_script(init)
         g=c.new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'Failed to load' not in m.text and 'ERR_' not in m.text else None)
         if now: g.clock.install(time=now)
@@ -136,6 +137,7 @@ with sync_playwright() as p:
             return rt.fulfill(status=201,headers=H0)
         if '/rest/v1/records' in u and r.method=='GET':
             c=int(re.search(r'seq=gt\.(\d+)',u)[1]);return J0([{'key':x['key'],'data':x['data'],'seq':x['seq']} for x in sorted(DB.values(),key=lambda x:x['seq']) if x['seq']>c][:500])
+        if '/auth/v1/user' in u: return J0({'id':'U','email':'a@b.co'})
         return J0(None)
     def dev():
         c=b.new_context(viewport={'width':1000,'height':800},service_workers='block');c.route('**/config.js',lambda r:r.fulfill(content_type='text/javascript',body="export const SUPABASE_URL='https://x.supabase.co';export const SUPABASE_ANON_KEY='k';"));c.route('https://x.supabase.co/**',api);g=c.new_page();g.on('pageerror',lambda e:errs.append(str(e)));g.goto(U);g.wait_for_selector('.pg');return g
@@ -143,5 +145,7 @@ with sync_playwright() as p:
         g.evaluate("LifeOS.R.go('settings')");g.click('[data-a=signIn]');g.locator(f'dialog input[value={m}]').check(force=True);g.fill('#f-e','a@b.co');g.fill('#f-p',pw);g.click('[data-a=fmSave]');g.wait_for_timeout(500)
     A=dev();A.evaluate("LifeOS.S.put('acts',{id:'s1',title:'من الضيف',status:'todo',dur:30})");login(A,'up','password1');t('الحساب: بيانات الضيف تنتقل إليه','acts~s1' in DB)
     B=dev();login(B,'in','wrongpass');t('الحساب: كلمة مرور خاطئة تُرفض',B.locator('dialog').count()==1);B.fill('#f-p','password1');B.click('[data-a=fmSave]');B.wait_for_timeout(500);t('الحساب: جهاز ثانٍ يستلم البيانات',B.evaluate("LifeOS.S.get('acts','s1')?.title")=='من الضيف');B.evaluate("LifeOS.S.del('acts','s1')");B.wait_for_timeout(300);A.evaluate("LifeOS.R.go('settings')");A.click('[data-a=syncN]');A.wait_for_timeout(400);t('الحساب: الحذف يصل للجهاز الأول',A.evaluate("LifeOS.S.get('acts','s1')") is None)
+    B.evaluate("LifeOS.S.put('acts',{id:'s2',title:'من اللابتوب',status:'todo',dur:30})");B.wait_for_timeout(300);A.evaluate("document.dispatchEvent(new Event('visibilitychange'))");A.wait_for_timeout(400);t('الحساب: يصل الجديد عند العودة للتطبيق',A.evaluate("LifeOS.S.get('acts','s2')?.title")=='من اللابتوب')
+    C2=dev();t('بطاقة الدخول تظهر للضيف',C2.locator('.acc').count()==1);C2.goto('about:blank');C2.goto(U+'#access_token=tok&refresh_token=r&expires_in=3600&type=recovery');C2.wait_for_selector('#f-p');t('رابط استعادة كلمة المرور',C2.evaluate("location.hash").find('tok')<0);C2.fill('#f-p','newpassword');C2.click('[data-a=fmSave]');C2.wait_for_timeout(300);t('حفظ كلمة المرور الجديدة',C2.locator('dialog').count()==0 and C2.evaluate("LifeOS.S.get('acts','s2')?.title")=='من اللابتوب')
     b.close()
 print('\nerrors:',errs);print(len(ok),'passed,',len(bad),'failed',bad);sys.exit(1 if bad or errs else 0)

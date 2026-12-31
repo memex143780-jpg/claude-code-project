@@ -96,12 +96,20 @@ async function api(p, o = {}, auth = true) {
 const keep = j => { if (!j?.access_token) return null; const a = { token: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1e3, user: { id: j.user.id, email: j.user.email } }; LS.set('lifeos-auth', a); return a; };
 export async function signIn(email, password, create) { const j = await api(create ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } }, false); const a = keep(j); if (a) { await connectSupabase(); return 'in'; } return 'confirm'; }
 export const resetPw = email => api('/auth/v1/recover', { method: 'POST', body: { email } }, false);
+// e-mail links (confirm address, reset password) come back with a session in the address bar
+export async function fromLink() {
+  const q = new URLSearchParams(location.hash.slice(1)); if (!accounts.on || !(q.has('access_token') || q.has('error_description'))) return null;
+  history.replaceState(null, '', location.pathname + location.search); if (q.has('error_description')) return { error: q.get('error_description') };
+  const token = q.get('access_token'), r = await fetch(accounts.url + '/auth/v1/user', { headers: { apikey: accounts.key, Authorization: 'Bearer ' + token } }); if (!r.ok) return { error: 'expired' };
+  keep({ access_token: token, refresh_token: q.get('refresh_token'), expires_in: +q.get('expires_in') || 3600, user: await r.json() }); return { type: q.get('type') };
+}
+export const setPassword = password => api('/auth/v1/user', { method: 'PUT', body: { password } });
 export async function signOut() { try { await api('/auth/v1/logout', { method: 'POST' }); } catch { } localStorage.removeItem('lifeos-auth'); clearInterval(poll); remote = null; mode = status = 'local'; onSync(); }
 export async function deleteAccount() { await api('/rest/v1/rpc/delete_me', { method: 'POST', body: {} }); localStorage.removeItem('lifeos-auth'); clearInterval(poll); remote = null; mode = status = 'local'; }
-let poll; export async function connectSupabase() {
+let poll, wired, goNow; export async function connectSupabase() {
   if (!accounts.on || !accounts.user) return false; const uidv = accounts.user.id, ck = 'lifeos-cursor-' + uidv;
   const pull = async () => { let ch = false; for (; ;) { const cur = LS.get(ck) || 0, rows = await api(`/rest/v1/records?select=key,data,seq&seq=gt.${cur}&order=seq.asc&limit=500`); for (const x of rows) { ch = absorb(x.key, x.data) || ch; LS.set(ck, x.seq); } if (rows.length < 500) break; } if (ch) emit(); };
   const R = { ready: false, push: (k, r) => api('/rest/v1/records?on_conflict=user_id,key', { method: 'POST', body: { user_id: uidv, key: k, data: r, t: r._t }, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }), wipe: () => api('/rest/v1/records?user_id=eq.' + uidv, { method: 'DELETE' }) }; attach(R, 'supabase'); status = 'syncing'; onSync();
   const go = async () => { try { await pull(); R.ready = true; await sync(); } catch (e) { S.lastErr = e; status = navigator.onLine === false ? 'offline' : 'error'; onSync(); if (e.status === 401 || e.status === 400) R.ready = false; } };
-  await go(); clearInterval(poll); poll = setInterval(go, 60000); globalThis.addEventListener?.('online', go); return true;
+  await go(); clearInterval(poll); poll = setInterval(go, 60000); if (!wired) { wired = true; const again = () => accounts.user && document.visibilityState === 'visible' && goNow?.(); addEventListener('online', again); document.addEventListener('visibilitychange', again); } goNow = go; return true;
 }
