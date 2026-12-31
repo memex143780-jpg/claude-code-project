@@ -126,6 +126,7 @@ with sync_playwright() as p:
         r=rt.request;u=r.url.split('x.supabase.co')[1];H0={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}
         if r.method=='OPTIONS': return rt.fulfill(status=200,headers=H0)
         J0=lambda o,s=200:rt.fulfill(status=s,headers=H0,content_type='application/json',body=json.dumps(o))
+        if '/signup' in u: DB['_redir']=u
         if '/auth/v1/token' in u or '/signup' in u:
             z=json.loads(r.post_data)
             if z.get('password')=='wrongpass': return J0({'error_description':'Invalid login credentials'},400)
@@ -136,14 +137,14 @@ with sync_playwright() as p:
             if not o or o['t']<=z['t']: seq[0]+=1;DB[z['key']]={**z,'seq':seq[0]}
             return rt.fulfill(status=201,headers=H0)
         if '/rest/v1/records' in u and r.method=='GET':
-            c=int(re.search(r'seq=gt\.(\d+)',u)[1]);return J0([{'key':x['key'],'data':x['data'],'seq':x['seq']} for x in sorted(DB.values(),key=lambda x:x['seq']) if x['seq']>c][:500])
+            c=int(re.search(r'seq=gt\.(\d+)',u)[1]);return J0([{'key':x['key'],'data':x['data'],'seq':x['seq']} for x in sorted((v for k,v in DB.items() if k!='_redir'),key=lambda x:x['seq']) if x['seq']>c][:500])
         if '/auth/v1/user' in u: return J0({'id':'U','email':'a@b.co'})
         return J0(None)
     def dev():
-        c=b.new_context(viewport={'width':1000,'height':800},service_workers='block');c.route('**/config.js',lambda r:r.fulfill(content_type='text/javascript',body="export const SUPABASE_URL='https://x.supabase.co';export const SUPABASE_ANON_KEY='k';"));c.route('https://x.supabase.co/**',api);g=c.new_page();g.on('pageerror',lambda e:errs.append(str(e)));g.goto(U);g.wait_for_selector('.pg');return g
+        c=b.new_context(viewport={'width':1000,'height':800},service_workers='block');c.route('**/config.js',lambda r:r.fulfill(content_type='text/javascript',body="export const SUPABASE_URL='https://x.supabase.co';export const SUPABASE_ANON_KEY='k';export const WEB_URL='https://web.example/app/lifeos/';"));c.route('https://x.supabase.co/**',api);g=c.new_page();g.on('pageerror',lambda e:errs.append(str(e)));g.goto(U);g.wait_for_selector('.pg');return g
     def login(g,m,pw):
         g.evaluate("LifeOS.R.go('settings')");g.click('[data-a=signIn]');g.locator(f'dialog input[value={m}]').check(force=True);g.fill('#f-e','a@b.co');g.fill('#f-p',pw);g.click('[data-a=fmSave]');g.wait_for_timeout(500)
-    A=dev();A.evaluate("LifeOS.S.put('acts',{id:'s1',title:'من الضيف',status:'todo',dur:30})");login(A,'up','password1');t('الحساب: بيانات الضيف تنتقل إليه','acts~s1' in DB)
+    A=dev();A.evaluate("LifeOS.S.put('acts',{id:'s1',title:'من الضيف',status:'todo',dur:30})");login(A,'up','password1');redir=DB.pop('_redir','');t('الحساب: رابط البريد يعود إلى صفحة التطبيق','redirect_to=https%3A%2F%2Fweb.example%2Fapp%2Flifeos%2F' in redir,redir);t('الحساب: بيانات الضيف تنتقل إليه','acts~s1' in DB)
     B=dev();login(B,'in','wrongpass');t('الحساب: كلمة مرور خاطئة تُرفض',B.locator('dialog').count()==1);B.fill('#f-p','password1');B.click('[data-a=fmSave]');B.wait_for_timeout(500);t('الحساب: جهاز ثانٍ يستلم البيانات',B.evaluate("LifeOS.S.get('acts','s1')?.title")=='من الضيف');B.evaluate("LifeOS.S.del('acts','s1')");B.wait_for_timeout(300);A.evaluate("LifeOS.R.go('settings')");A.click('[data-a=syncN]');A.wait_for_timeout(400);t('الحساب: الحذف يصل للجهاز الأول',A.evaluate("LifeOS.S.get('acts','s1')") is None)
     B.evaluate("LifeOS.S.put('acts',{id:'s2',title:'من اللابتوب',status:'todo',dur:30})");B.wait_for_timeout(300);A.evaluate("document.dispatchEvent(new Event('visibilitychange'))");A.wait_for_timeout(400);t('الحساب: يصل الجديد عند العودة للتطبيق',A.evaluate("LifeOS.S.get('acts','s2')?.title")=='من اللابتوب')
     C2=dev();t('بطاقة الدخول تظهر للضيف',C2.locator('.acc').count()==1);C2.goto('about:blank');C2.goto(U+'#access_token=tok&refresh_token=r&expires_in=3600&type=recovery');C2.wait_for_selector('#f-p');t('رابط استعادة كلمة المرور',C2.evaluate("location.hash").find('tok')<0);C2.fill('#f-p','newpassword');C2.click('[data-a=fmSave]');C2.wait_for_timeout(300);t('حفظ كلمة المرور الجديدة',C2.locator('dialog').count()==0 and C2.evaluate("LifeOS.S.get('acts','s2')?.title")=='من اللابتوب')
